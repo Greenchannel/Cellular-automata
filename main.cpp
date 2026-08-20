@@ -9,29 +9,220 @@
 草稿区 总结后写readme
 先输入项目名字 然后去创建对应目录
 */
+
 #include <iostream>
 #include <string>
 #include <windows.h>
+#include <fstream>
 #include <filesystem>
+#include <vector>
+int liveNum(const std::vector <std::vector <bool>>& map,int i,int j){
+    /*
+    传入的ij其实是一个坐标(为啥不用pair 因为用不明白)
+    我们实际传的map就是main中的map
+    所以是一个长方形形状
+    所以map.size()=height-1
+    map[0].size()=width-1(因为是长方形 所以并不一定非要是0)
+    所以我们可以用这两个数据做边界检查:0
+    */
+    int num=0;
+    int height=map.size()-1;
+    int width=map[1].size()-1;
+    if (i<=0||j<=0||i>height||j>width){
+        return -1;
+    }else{
+        if (i>1&&map[i-1][j]){
+            num++;
+        }
+        if (i>1&&j>1&&map[i-1][j-1]){
+            num++;
+        }
+        if (i>1&&j<width&&map[i-1][j+1]){
+            num++;
+        }
+        if (i>1&&map[i][j-1]){
+            num++;
+        }
+        if (j<width&&map[i][j+1]){
+            num++;
+        }
+        if (i<height&&map[i+1][j]){
+            num++;
+        }
+        if (i<height&&j>1&&map[i+1][j-1]){
+            num++;
+        }
+        if (i<height&&j<width&&map[i+1][j+1]){
+            num++;
+        }
+    }
+    return num;
+}
+std::vector<std::vector<bool>> calculateFrame(const std::vector<std::vector<bool>> & map){
+    /*
+    思路:从map获取细胞分布 然后计算出的值落到tmp
+    最后返回tmp
+    */
+    int height=map.size()-1;
+    int width=map[1].size()-1;
+    //获取长宽 用于图的遍历计算
+    std::vector<std::vector<bool>> tmp;
+    tmp.resize(height+1);
+    for (int i=1;i<=height;i++){
+        tmp[i].resize(width+1);
+    }
+    for (int i=1;i<=height;i++){
+        for (int j=1;j<=width;j++){
+            int nums=liveNum(map,i,j);
+            if (map[i][j]){
+                if (nums<2){
+                    tmp[i][j]=0;
+                }else if (nums>3){
+                    tmp[i][j]=0;
+                }else{
+                    tmp[i][j]=1;
+                }
+            }else{
+                if (nums==3){
+                    tmp[i][j]=1;
+                }
+            }
+        }
+    }
+    return tmp;
+}
+int count(const std::string & str){
+    int count=0;
+    for (int i=0;i<str.size();i++){
+        if (str[i]=='1'){
+            count++;
+        }
+    }
+    return count;
+}
 int main(){
+    SetConsoleOutputCP(CP_UTF8);      
+    SetConsoleCP(CP_UTF8);    
     std::string projectName="";
-    std::cout<<"please enter the project name:";
+    std::cout<<"请输入项目名:";
     std::cin>>projectName;
     std::cout<<"\n";
-    if (projectName==""){
-        std::cout<<"It`s not a legal input\n";
-        system("pause");
-    }
     std::filesystem::create_directories(projectName);
     int frameNum=0;
-    std::cout<<"Please enter the number of frames:";
+    std::cout<<"请输入frame数:";
     std::cin>>frameNum;
     std::cout<<"\n";
-    if (frameNum=0){
-        std::cout<<"It`s not a legal input\n";
+    int width=25;
+    int height=40;
+    int importChoice;//0随机生成 1外部导入
+    std::vector <std::vector <bool>> map; 
+    std::cout<<"请选择初始化frame_0方式(0随机生成/1外部导入):";
+    std::cin>>importChoice;
+    if (importChoice!=0&&importChoice!=1){
+        std::cout<<"不是合法的输入\n";
+        system("pause");
+        return 0;
+    }else{
+        std::cout<<"\n";
     }
-    int max_weight=25;
-    int max_height=40;
-    
-    return 0;
-}
+    std::string str="";
+    if (importChoice==1){
+        std::string fileName;
+        std::cout<<"请输入文件的路径:";    
+        std::cin>>fileName;
+        std::cout<<"\n";
+        std::ifstream file(fileName.c_str());
+        if (!file.is_open()){
+            std::cout<<"无法打开文件\n";
+            return 0;
+            system("pause");
+        }else{
+            std::string line="";
+            int lineNum=1;
+            while (std::getline(file,line)){
+                map.resize(lineNum+1);
+                map[lineNum].resize(line.size()+1);
+                height=lineNum;//停留在最后一次赋值
+                for (int i=1;i<=line.size();i++){
+                    if (line[i-1]=='0'||line[i-1]=='1'){
+                        if (line[i-1]=='0'){
+                            str+='0';
+                            map[lineNum][i]=0;
+                        }
+                        if (line[i-1]=='1'){
+                            str+='1';
+                            map[lineNum][i]=1;
+                        }
+                    }else{
+                        str+='0';
+                        map[lineNum][i]=0;
+                    }
+                    width=line.size();
+                    
+                }
+                lineNum++;
+            }            
+        }
+        
+    }else{//随机生成
+        std::cout<<"请输入frame的宽度:";
+        std::cin>>width;
+        std::cout<<"\n";
+        std::cout<<"请输入frame的高度:";
+        std::cin>>height;
+        std::cout<<"\n";
+        map.resize(height+1);
+        for (int i=1;i<=height;i++){
+            map[i].resize(width+1);
+        }
+        int percent;
+        std::cout<<"请输入随机概率百分比(0~100的整数):";
+        std::cin>>percent;
+        std::cout<<"\n";
+        if (percent>100||percent<0){
+            std::cout<<"不是合法的输入\n";
+            system("pause");
+            return 0;
+        }
+        //读取frame的宽高
+        //这里有坑:沟槽的height和width要+1 因为第0格不存东西
+        srand(time(0));
+        for (int i=1;i<=height;i++){
+            for (int j=1;j<=width;j++){
+                //rand()%100+1 分析源码，易知rand()%100的取值范围为0~99 则rand()%100+1的取值范围为1~100
+                if ((rand()%100+1)<=percent){
+                    str+='1';
+                    map[i][j]=1;
+                }else{
+                    str+='0';
+                    map[i][j]=0;
+                }
+                //map[i][j]=rand()%100;
+            }
+        }      
+    }
+    std::cout<<"alive:"<<count(str)<<"\n";
+    std::cout<<"all:"<<str.size()<<"\n";
+    //计算部分逻辑
+    for (int frame=1;frame<=frameNum;frame++){
+        if (frame%10==0){
+            std::cout<<"已经计算"<<frame<<"frame\n";
+        }
+        map=calculateFrame(map);
+    }
+    for (int i=1;i<=height;i++){
+        for (int j=1;j<=width;j++){
+            if (map[i][j]){
+                std::cout<<"■";
+            }
+            if (!map[i][j]){
+                std::cout<<"□";
+            }
+            std::cout<<" ";
+            
+        }
+        std::cout<<"\n";
+    }
+    system("pause");
+    return 0;  
+} 
