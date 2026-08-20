@@ -1,77 +1,108 @@
-# Conway's Game of Life — C++ 细胞自动机模拟
-
-基于 **Conway's Game of Life（康威生命游戏）** 规则的细胞自动机模拟器，使用 C++ 编写，运行于 Windows 控制台。
-
-## 项目结构
-
+# Cellular-Automata
+## 一.这是什么?
+>这是一个**基于C++** 的命令行项目。用于模拟细胞自动机。使用了[Conway's Game of Life - Wikipedia](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life)的规则。我希望从编写这个项目的经历中获得宝贵的开发经验。所以,欢迎留下宝贵的建议!
+## 二.如何运行?
+首先,请确保您使用**Windows系统**(因为此项目使用了windows.h中的部分函数,并且 **现版本缺少跨平台支持** )。其次,确保电脑中已经安装**Git**。
+然后,按下**Win+R** ,输入**cmd**,运行如下命令。
+```cmd
+git clone https://github.com/Greenchannel/Cellular-automata.git
+cd Cellular-automata
 ```
-ca/
-├── main.cpp       # 主程序：完整的生命游戏模拟入口
-├── count.cpp      # 辅助工具：统计二进制字符串中 '1' 的数量（硬编码数据）
-├── readme.md      # 本文件
-├── .gitignore     # Git 忽略规则（忽略 *.exe 及 count.cpp）
-├── main.exe       # 预编译的可执行文件
-└── count.exe      # 预编译的可执行文件
+然后,编译**main.cpp**,产生并运行**main.exe**即可使用。
+## 三.代码讲解
+这个项目可以分为几个部分:
+- 预处理部分
+- 计算部分
+- 输出部分
+### 1.预处理部分
+>因为预处理这部分的代码较为简单,所以,我认为并没有讲解的必要,我会跳过这部分的讲解。
+### 2.计算部分
+下面是计算部分的循环,逻辑非常易懂。逐帧渲染,每隔10帧输出当前进度,然后调用**calculateFrame**计算。最后存回map。
+```C++
+for (int frame=1;frame<=frameNum;frame++){
+        if (frame%10==0){
+            std::cout<<"已经计算"<<frame<<"frame\n";
+        }
+        map=calculateFrame(map);
+    }
 ```
-
-## 功能概述
-
-### main.cpp — 生命游戏模拟器
-
-1. **用户输入项目名** → 自动创建同名目录用于存储 frame 数据
-2. **输入要模拟的 frame 数**（代数/迭代次数）
-3. **选择初始化方式**：
-   - **随机生成**：指定宽度、高度、存活概率百分比（0~100），随机填充细胞
-   - **外部导入**：读取文本文件，其中 `1` 表示存活细胞、`0` 表示死细胞
-4. **模拟演化**：按 Conway 生命游戏规则迭代指定代数，每 10 代输出进度提示
-5. **输出结果**：以 ■（存活）和 □（死亡）的图形方式在控制台展示最终状态，并统计存活细胞数量
-
-### count.cpp — 计数工具
-
-一个独立的辅助程序，对硬编码的二进制长字符串统计 `'1'` 的数量，可用于校验或数据分析。
-
-## 生命游戏规则
-
-- **生存**：存活细胞周围有 2~3 个存活邻居 → 继续存活
-- **死亡**：存活细胞周围少于 2 个（孤独）或多于 3 个（拥挤）→ 死亡
-- **诞生**：死亡细胞周围恰好有 3 个存活邻居 → 变为存活
-
-## 编译方法
-
-确保已安装 MinGW-w64 或 MSVC，在项目目录下执行：
-
-```bash
-# 编译主程序
-g++ main.cpp -o main.exe
-
-# 编译计数工具
-g++ count.cpp -o count.exe
+**calculateFrame**函数的具体实现如下。使用了康威生命游戏的规则:
+- 每个细胞有两种状态-存活或死亡,每个细胞与以自身为中心的周围八格细胞产生交互(如图,黑色为存活,白色为死亡)
+- 当前细胞为存活状态时,当周围的存活细胞低于2个时(不包含2个),该细胞变成死亡状态。(模拟生命数量稀少)
+- 当前细胞为存活状态时,当周围有2个或3个存活细胞时,该细胞保持原样。
+- 当前细胞为存活状态时,当周围有超过3个存活细胞时,该细胞变成死亡状态。(模拟生命数量过多)
+- 当前细胞为死亡状态时，当周围有3个存活细胞时，该细胞变成存活状态。(模拟繁殖)
+该函数使用**liveNum**函数获取周围存活细胞数量。
+```C++
+std::vector<std::vector<bool>> calculateFrame(const std::vector<std::vector<bool>> & map){
+    int height=map.size()-1;
+    int width=map[1].size()-1;
+    std::vector<std::vector<bool>> tmp;
+    tmp.resize(height+1);
+    for (int i=1;i<=height;i++){
+        tmp[i].resize(width+1);
+    }
+    for (int i=1;i<=height;i++){
+        for (int j=1;j<=width;j++){
+            int nums=liveNum(map,i,j);
+            if (map[i][j]){
+                if (nums<2){
+                    tmp[i][j]=0;
+                }else if (nums>3){
+                    tmp[i][j]=0;
+                }else{
+                    tmp[i][j]=1;
+                }
+            }else{
+                if (nums==3){
+                    tmp[i][j]=1;
+                }
+            }
+        }
+    }
+    return tmp;
+}
 ```
-
-## 使用示例
-
+如下,**liveNum函数**的实现非常简单,只是在判断条件,然后计算存活细胞数量。C++有短路求值,所以这段代码并不会访问非法内存。
+>什么是短路求值机制?例如,if (a&&b),当a不满足条件时,b就不会被执行。
+>在这段代码中,我提前对边界做了检查,所以越界坐标不会被访问。
+```C++
+int liveNum(const std::vector <std::vector <bool>>& map,int i,int j){
+    int num=0;
+    int height=map.size()-1;
+    int width=map[1].size()-1;
+    if (i<=0||j<=0||i>height||j>width){
+        return -1;
+    }else{
+        if (i>1&&map[i-1][j]){
+            num++;
+        }
+        if (i>1&&j>1&&map[i-1][j-1]){
+            num++;
+        }
+        if (i>1&&j<width&&map[i-1][j+1]){
+            num++;
+        }
+        if (i>1&&map[i][j-1]){
+            num++;
+        }
+        if (j<width&&map[i][j+1]){
+            num++;
+        }
+        if (i<height&&map[i+1][j]){
+            num++;
+        }
+        if (i<height&&j>1&&map[i+1][j-1]){
+            num++;
+        }
+        if (i<height&&j<width&&map[i+1][j+1]){
+            num++;
+        }
+    }
+    return num;
+}
 ```
-请输入项目名:my_sim
-
-请输入frame数:100
-
-请选择初始化frame_0方式(0随机生成/1外部导入):0
-
-请输入frame的宽度:40
-请输入frame的高度:25
-请输入随机概率百分比(0~100的整数):30
-
-alive:289
-all:1000
-已经计算10frame
-...
-已经计算100frame
-■■ □□ ■□ ■□ ...
-...
-```
-
-## 注意事项
-
-- 控制台输出使用 UTF-8 编码（`SetConsoleOutputCP(CP_UTF8)`）
-- 行列从索引 1 开始，第 0 行列留空不使用
-- 外部导入文件每行代表一行细胞，非 `0`/`1` 字符视为 `0`
+### 3.输出部分
+>这部分也很简单,故不做讲解。
+## 最后
+这段代码只是一个初学者拙劣的作品,如果您有好的建议,欢迎与我联系!
