@@ -123,6 +123,7 @@ int main(){
     std::cin>>projectName;
     std::cout<<"\n";
     fs::create_directories(projectName);
+    fs::current_path(projectName);
     int frameNum=0;
     std::cout<<"请输入frame数:";
     std::cin>>frameNum;
@@ -214,7 +215,6 @@ int main(){
     std::cout<<"all:"<<str.size()<<"\n";
     saveFrame(map,0);
     //计算部分逻辑
-    fs::current_path(projectName);
     for (int frame=1;frame<=frameNum;frame++){
         if (frame%50==0){
             std::cout<<"已经计算"<<frame<<"frame\n";
