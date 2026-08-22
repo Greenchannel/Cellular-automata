@@ -8,12 +8,12 @@
 git clone https://github.com/Greenchannel/Cellular-automata.git
 cd Cellular-automata
 ```
-然后,编译**main.cpp**,产生并运行**main.exe**即可使用。
+然后,编译**main.cpp**和**view.cpp**,产生并运行**main.exe**和**view.cpp**即可使用。
 ## 三.代码讲解
 这个项目可以分为几个部分:
-- 预处理部分
-- 计算部分
-- 输出部分
+- 预处理部分(main.cpp)
+- 计算部分(main.cpp)
+- 输出部分(view.cpp)
 ### 1.预处理部分
 >因为预处理这部分的代码较为简单,所以,我认为并没有讲解的必要,我会跳过这部分的讲解。
 ### 2.计算部分
@@ -103,6 +103,9 @@ int liveNum(const std::vector <std::vector <bool>>& map,int i,int j){
 }
 ```
 ### 3.输出部分
->这部分也很简单,故不做讲解。
+>此项目原本使用system("cls")进行屏幕刷新,现方案为神秘免费模型Ox Alpha生成。而且,此程序似乎并没有讲解的必要。
+## AI辅助成分：
+- DeepSeek V4 Flash/DeepSeek V4 Pro:答疑/代码问题排查
+- Ox Alpha:辅助生成输出部分逻辑(view.cpp)
 ## 最后
 这段代码只是一个初学者拙劣的作品,如果您有好的建议,欢迎与我联系!

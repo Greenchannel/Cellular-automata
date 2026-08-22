@@ -16,6 +16,7 @@
 #include <fstream>
 #include <filesystem>
 #include <vector>
+namespace fs=std::filesystem;
 int liveNum(const std::vector <std::vector <bool>>& map,int i,int j){
     /*
     传入的ij其实是一个坐标(为啥不用pair 因为用不明白)
@@ -90,6 +91,20 @@ std::vector<std::vector<bool>> calculateFrame(const std::vector<std::vector<bool
         }
     }
     return tmp;
+}//TODO
+void saveFrame(const std::vector<std::vector<bool>> & map,int frame){
+    std::ofstream file(("frame_"+std::to_string(frame)+".txt").c_str());
+    int height=map.size()-1;
+    int width=map[1].size()-1;
+    file<<std::to_string(width);
+    std::string addString="";
+    for (int i=1;i<=height;i++){
+        for (int j=1;j<=width;j++){
+            addString+=std::to_string(map[i][j]);
+        }
+    }
+    file<<"\n";
+    file<<addString;
 }
 int count(const std::string & str){
     int count=0;
@@ -107,7 +122,7 @@ int main(){
     std::cout<<"请输入项目名:";
     std::cin>>projectName;
     std::cout<<"\n";
-    std::filesystem::create_directories(projectName);
+    fs::create_directories(projectName);
     int frameNum=0;
     std::cout<<"请输入frame数:";
     std::cin>>frameNum;
@@ -137,31 +152,25 @@ int main(){
             return 0;
             system("pause");
         }else{
-            std::string line="";
-            int lineNum=1;
-            while (std::getline(file,line)){
-                map.resize(lineNum+1);
-                map[lineNum].resize(line.size()+1);
-                height=lineNum;//停留在最后一次赋值
-                for (int i=1;i<=line.size();i++){
-                    if (line[i-1]=='0'||line[i-1]=='1'){
-                        if (line[i-1]=='0'){
-                            str+='0';
-                            map[lineNum][i]=0;
-                        }
-                        if (line[i-1]=='1'){
-                            str+='1';
-                            map[lineNum][i]=1;
-                        }
+            std::string getWidth="";
+            std::getline(file,getWidth);
+            width=std::stoi(getWidth);
+            std::string readString="";
+            std::getline(file,readString);
+            //读取长宽后记得显式分配内存
+            map.resize(readString.size()/width+1);
+            for (int i=1;i<=readString.size()/width;i++){
+                map[i].resize(width+1);
+            }
+            for (int i=1;i<=readString.size()/width;i++){
+                for (int j=1;j<=width;j++){
+                    if (readString[(i-1)*width+j-1]=='0'){
+                        map[i][j]=0;
                     }else{
-                        str+='0';
-                        map[lineNum][i]=0;
+                        map[i][j]=1;
                     }
-                    width=line.size();
-                    
                 }
-                lineNum++;
-            }            
+            }
         }
         
     }else{//随机生成
@@ -203,13 +212,17 @@ int main(){
     }
     std::cout<<"alive:"<<count(str)<<"\n";
     std::cout<<"all:"<<str.size()<<"\n";
+    saveFrame(map,0);
     //计算部分逻辑
+    fs::current_path(projectName);
     for (int frame=1;frame<=frameNum;frame++){
-        if (frame%10==0){
+        if (frame%50==0){
             std::cout<<"已经计算"<<frame<<"frame\n";
         }
         map=calculateFrame(map);
+        saveFrame(map,frame);
     }
+    std::cout<<"最后一个frame:\n";
     for (int i=1;i<=height;i++){
         for (int j=1;j<=width;j++){
             if (map[i][j]){
