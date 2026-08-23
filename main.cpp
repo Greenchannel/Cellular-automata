@@ -138,13 +138,13 @@ int main(){
     std::cin>>input_frameNum;
     std::cout<<"\n";
     if (!is_digit(input_frameNum)){
-        std::cout<<"不是合法的输入\n";
+        std::cout<<"输入不是阿拉伯数字\n";
         system("pause");
         return 0;
     }
     frameNum=std::stoi(input_frameNum);
     if (frameNum<=0){
-        std::cout<<"不是合法的输入\n";
+        std::cout<<"输入数字不合法\n";
         system("pause");
         return 0;
     }
@@ -156,13 +156,13 @@ int main(){
     std::cout<<"请选择初始化frame_0方式(0随机生成/1外部导入):";
     std::cin>>input_importChoice;
     if (!is_digit(input_importChoice)){
-        std::cout<<"不是合法的输入\n";
+        std::cout<<"输入不是阿拉伯数字\n";
         system("pause");
         return 0;
     }
     importChoice=std::stoi(input_importChoice);
     if (importChoice!=0&&importChoice!=1){
-        std::cout<<"不是合法的输入\n";
+        std::cout<<"输入不是0或1\n";
         system("pause");
         return 0;
     }else{
@@ -207,7 +207,7 @@ int main(){
         std::cout<<"请输入frame的宽度:";
         std::cin>>input_width;
         if (!is_digit(input_width)){
-            std::cout<<"不是合法的输入\n";
+            std::cout<<"输入不是阿拉伯数字\n";
             system("pause");
             return 0;
         }
@@ -217,7 +217,7 @@ int main(){
         std::cin>>input_height;
         std::cout<<"\n";
         if (!is_digit(input_height)){
-            std::cout<<"不是合法的输入\n";
+            std::cout<<"输入不是阿拉伯数字\n";
             system("pause");
             return 0;
         }
@@ -232,13 +232,13 @@ int main(){
         std::cin>>input_percent;
         std::cout<<"\n";
         if (!is_digit(input_percent)){
-            std::cout<<"不是合法的输入\n";
+            std::cout<<"输入不是阿拉伯数字\n";
             system("pause");
             return 0;
         }
         percent=std::stoi(input_percent);
         if (percent>100||percent<0){
-            std::cout<<"不是合法的输入\n";
+            std::cout<<"输入数字不合法\n";
             system("pause");
             return 0;
         }
