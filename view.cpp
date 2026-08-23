@@ -115,12 +115,12 @@ int main(){
             std::string input_frame_b;
             std::cin>>input_frame_a>>input_frame_b;
             if ((!is_digit(input_frame_a))||(!is_digit(input_frame_b))){
-                std::cout<<"不是合法的输入\n";
+                std::cout<<"输入不是阿拉伯数字\n";
             }else{
                 frame_a=std::stoi(input_frame_a);
                 frame_b=std::stoi(input_frame_b);
                 if (frame_a>=frame_b){
-                    std::cout<<"取值不合法\n";
+                    std::cout<<"输入数字不合法\n";
                 }
                 if (!checkFrame(frame_a)){
                     std::cout<<"无法打开frame_a\n";
@@ -141,7 +141,7 @@ int main(){
             std::string input_sleep_ms="";
             std::cin>>input_sleep_ms;
             if (!is_digit(input_sleep_ms)){
-                std::cout<<"不是合法的输入\n";
+                std::cout<<"输入不是阿拉伯数字\n";
             }else{
                 sleep_ms=std::stoi(input_sleep_ms);
                 if (sleep_ms<0){
