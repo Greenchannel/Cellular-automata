@@ -92,6 +92,14 @@ std::vector<std::vector<bool>> calculateFrame(const std::vector<std::vector<bool
     }
     return tmp;
 }//TODO
+bool is_digit(std::string str){
+    for (int i=0;i<str.size();i++){
+        if (!std::isdigit(str[i])){
+            return false;
+        }
+    }
+    return true;
+}
 void saveFrame(const std::vector<std::vector<bool>> & map,int frame){
     std::ofstream file(("frame_"+std::to_string(frame)+".txt").c_str());
     int height=map.size()-1;
@@ -125,15 +133,34 @@ int main(){
     fs::create_directories(projectName);
     fs::current_path(projectName);
     int frameNum=0;
+    std::string input_frameNum="";
     std::cout<<"请输入frame数:";
-    std::cin>>frameNum;
+    std::cin>>input_frameNum;
     std::cout<<"\n";
+    if (!is_digit(input_frameNum)){
+        std::cout<<"不是合法的输入\n";
+        system("pause");
+        return 0;
+    }
+    frameNum=std::stoi(input_frameNum);
+    if (frameNum<=0){
+        std::cout<<"不是合法的输入\n";
+        system("pause");
+        return 0;
+    }
     int width=25;
     int height=40;
+    std::string input_importChoice="";
     int importChoice;//0随机生成 1外部导入
     std::vector <std::vector <bool>> map; 
     std::cout<<"请选择初始化frame_0方式(0随机生成/1外部导入):";
-    std::cin>>importChoice;
+    std::cin>>input_importChoice;
+    if (!is_digit(input_importChoice)){
+        std::cout<<"不是合法的输入\n";
+        system("pause");
+        return 0;
+    }
+    importChoice=std::stoi(input_importChoice);
     if (importChoice!=0&&importChoice!=1){
         std::cout<<"不是合法的输入\n";
         system("pause");
@@ -175,20 +202,41 @@ int main(){
         }
         
     }else{//随机生成
+        std::string input_height="";
+        std::string input_width="";
         std::cout<<"请输入frame的宽度:";
-        std::cin>>width;
+        std::cin>>input_width;
+        if (!is_digit(input_width)){
+            std::cout<<"不是合法的输入\n";
+            system("pause");
+            return 0;
+        }
+        width=std::stoi(input_width);
         std::cout<<"\n";
         std::cout<<"请输入frame的高度:";
-        std::cin>>height;
+        std::cin>>input_height;
         std::cout<<"\n";
+        if (!is_digit(input_height)){
+            std::cout<<"不是合法的输入\n";
+            system("pause");
+            return 0;
+        }
+        height=std::stoi(input_height);
         map.resize(height+1);
         for (int i=1;i<=height;i++){
             map[i].resize(width+1);
         }
         int percent;
+        std::string input_percent;
         std::cout<<"请输入随机概率百分比(0~100的整数):";
-        std::cin>>percent;
+        std::cin>>input_percent;
         std::cout<<"\n";
+        if (!is_digit(input_percent)){
+            std::cout<<"不是合法的输入\n";
+            system("pause");
+            return 0;
+        }
+        percent=std::stoi(input_percent);
         if (percent>100||percent<0){
             std::cout<<"不是合法的输入\n";
             system("pause");
